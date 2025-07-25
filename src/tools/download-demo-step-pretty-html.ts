@@ -4,6 +4,7 @@ import { parallel } from 'radashi';
 import { getApiFetch } from '../utils/request';
 import fs from 'node:fs';
 import { createToolExecuter } from './base';
+import { StepPrettyHTMLType } from '../schema/pretty-html-step';
 import type { PrettyHTMLStepSchema } from '../schema/pretty-html-step';
 import path from 'node:path';
 import { ofetch } from 'ofetch';
@@ -28,6 +29,11 @@ const Schema = z.object({
   url: z.string().describe('demo page url'),
   stepIds: z.string().array().optional().describe('stepId list of the steps to download'),
   indexes: z.number().array().optional().describe('indexes of the steps to download'),
+  type: z
+    .nativeEnum(StepPrettyHTMLType)
+    .describe(
+      'What type of page to retrieve? The "Original" type will fetch HTML content close to the original page, with higher fidelity. The "Tailwind" type will retrieve Tailwind-optimized page content, making it easier for AI to understand and process.',
+    ),
   dir: z.string().describe('Local file system directory absolute path to save the downloaded files'),
   filenameTemplate: z
     .string()
@@ -38,7 +44,7 @@ const Schema = z.object({
 });
 
 const executer = createToolExecuter<typeof Schema.shape>(
-  async ({ url, dir, indexes, stepIds, filenameTemplate }, extra) => {
+  async ({ url, dir, indexes, stepIds, type, filenameTemplate }, extra) => {
     const { demoId } = parseDemoUrl(url);
     const $apiFetch = getApiFetch(url);
     const steps = await $apiFetch<PrettyHTMLStepSchema[]>(`/api/demo/${demoId}/step-pretty-html-list`, {
@@ -55,9 +61,11 @@ const executer = createToolExecuter<typeof Schema.shape>(
     await fs.promises.mkdir(dir, { recursive: true });
     const result = await parallel({ limit: 5, signal: extra.signal }, needDownloadSteps, async (step) => {
       let file = '';
-      if (step.url) {
+      const url = type === StepPrettyHTMLType.Tailwind ? step.tailwindUrl : step.url;
+
+      if (url) {
         const saveFile = path.join(dir, `${filenameTemplate.replace('{i}', step.index.toString())}.html`);
-        const html = await ofetch<string>(step.url);
+        const html = await ofetch<string>(url);
         await fs.promises.writeFile(saveFile, html, 'utf-8');
         file = saveFile;
       }
@@ -66,6 +74,7 @@ const executer = createToolExecuter<typeof Schema.shape>(
         index: step.index,
         stepId: step.stepId,
         status: step.status,
+        url,
         file,
       };
     });
