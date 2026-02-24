@@ -6,7 +6,7 @@ import { createToolExecuter } from './base';
 const Name = 'query_uimap';
 
 const Description = `
-Query UIMap to get the best action plan for completing a task on a specific domain.
+Query Uimap to get the best action plan for completing a task on a specific domain.
 This tool returns a structured action plan including:
 1. Primary approach: Direct navigation to target page with actions
 2. Fallback approach: Step-by-step navigation from entry point
@@ -18,20 +18,20 @@ Use this when you need to:
 `;
 
 const Schema = z.object({
-  domain: z.string().describe('The domain to query (e.g., "dash.cloudflare.com")'),
+  url: z.string().describe('DemoWay app URL (e.g., "https://app.demoway.com")'),
+  domain: z.string().describe('The target domain to query (e.g., "dash.cloudflare.com")'),
   task: z.string().describe('The task description (e.g., "add a DNS A record")'),
-  uiMapId: z.string().optional().describe('Optional: specific UIMap ID to use (if not provided, best available map will be selected)'),
+  uimapId: z.string().optional().describe('Optional: specific Uimap ID to use (if not provided, best available map will be selected)'),
 });
 
-const executer = createToolExecuter<typeof Schema.shape>(async ({ domain, task, uiMapId }, extra) => {
-  // Use admin API endpoint
-  const $apiFetch = getApiFetch(`https://${domain}`);
+const executer = createToolExecuter<typeof Schema.shape>(async ({ url, domain, task, uimapId }, extra) => {
+  const $apiFetch = getApiFetch(url);
   const result = await $apiFetch('/api/uimap/query', {
     method: 'POST',
     body: {
       domain,
       task,
-      uiMapId,
+      uimapId,
     },
     signal: extra.signal,
   });
@@ -40,12 +40,12 @@ const executer = createToolExecuter<typeof Schema.shape>(async ({ domain, task, 
     content: [
       {
         type: 'text',
-        text: JSON.stringify(result, null, 2),
+        text: JSON.stringify(result),
       },
     ],
   };
 });
 
-export function registerQueryUIMap(server: McpServer) {
+export function registerQueryUimap(server: McpServer) {
   server.tool(Name, Description, Schema.shape, executer);
 }

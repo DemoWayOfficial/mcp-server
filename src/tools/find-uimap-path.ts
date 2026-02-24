@@ -6,8 +6,7 @@ import { createToolExecuter } from './base';
 const Name = 'find_uimap_path';
 
 const Description = `
-Find the navigation path between two URLs using an existing UIMap.
-This tool uses BFS to find the shortest path from a source URL to a target URL.
+Find the shortest navigation path between two URLs using an existing Uimap.
 
 Use this when you:
 - Know your current page and target page
@@ -16,14 +15,15 @@ Use this when you:
 `;
 
 const Schema = z.object({
-  uiMapId: z.string().describe('The UIMap ID to use for path finding'),
+  url: z.string().describe('DemoWay app URL (e.g., "https://app.demoway.com")'),
+  uimapId: z.string().describe('The Uimap ID to use for path finding'),
   from: z.string().describe('Source URL (current page)'),
   to: z.string().describe('Target URL (destination page)'),
 });
 
-const executer = createToolExecuter<typeof Schema.shape>(async ({ uiMapId, from, to }, extra) => {
-  const $apiFetch = getApiFetch(from);
-  const result = await $apiFetch(`/api/uimap/${uiMapId}/path`, {
+const executer = createToolExecuter<typeof Schema.shape>(async ({ url, uimapId, from, to }, extra) => {
+  const $apiFetch = getApiFetch(url);
+  const result = await $apiFetch(`/api/uimap/${uimapId}/path`, {
     query: {
       from,
       to,
@@ -35,12 +35,12 @@ const executer = createToolExecuter<typeof Schema.shape>(async ({ uiMapId, from,
     content: [
       {
         type: 'text',
-        text: JSON.stringify(result, null, 2),
+        text: JSON.stringify(result),
       },
     ],
   };
 });
 
-export function registerFindUIMapPath(server: McpServer) {
+export function registerFindUimapPath(server: McpServer) {
   server.tool(Name, Description, Schema.shape, executer);
 }

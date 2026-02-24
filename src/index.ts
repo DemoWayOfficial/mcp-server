@@ -5,9 +5,9 @@ import { registerDownloadDemoStepPrettyHTMLTool } from './tools/download-demo-st
 import { VERSION } from './constants';
 import { registerCapturePagePrompt } from './tools/capture-page-prompt';
 import { registerImportPagePrompt } from './tools/import-page-prompt';
-import { registerQueryUIMap } from './tools/query-uimap';
-import { registerFindUIMapPath } from './tools/find-uimap-path';
-import { registerReportUIMapFeedback } from './tools/report-uimap-feedback';
+import { registerQueryUimap } from './tools/query-uimap';
+import { registerFindUimapPath } from './tools/find-uimap-path';
+import { registerReportUimapFeedback } from './tools/report-uimap-feedback';
 
 async function main() {
   const server = new McpServer({
@@ -20,10 +20,10 @@ async function main() {
   registerCapturePagePrompt(server);
   registerImportPagePrompt(server);
   
-  // UIMap tools
-  registerQueryUIMap(server);
-  registerFindUIMapPath(server);
-  registerReportUIMapFeedback(server);
+  // Uimap tools
+  registerQueryUimap(server);
+  registerFindUimapPath(server);
+  registerReportUimapFeedback(server);
 
   await server.connect(new StdioServerTransport());
 }
